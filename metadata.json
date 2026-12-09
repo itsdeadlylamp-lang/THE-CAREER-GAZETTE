@@ -1,0 +1,8 @@
+{
+  "name": "Remix THE CAREER GAZETTE",
+  "description": "An interactive editorial newspaper for student career discovery, personalized skill exploration, and four-week learning roadmaps.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

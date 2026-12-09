@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student profile, onboarding status, and newspaper customization.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200,
+          "description": "Student email address."
+        },
+        "surveyCompleted": {
+          "type": "boolean",
+          "description": "Whether the student has completed the 7-step career discovery survey."
+        },
+        "headlineTag": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Custom student headline or byline subtitle."
+        },
+        "schoolOrFocus": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Current school, grade, or primary study focus."
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 320,
+          "description": "Short student editorial bio."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["vermilion", "charcoal", "forest", "cobalt", "plum", "ochre"],
+          "description": "Selected monogram seal color theme."
+        },
+        "paperTone": {
+          "type": "string",
+          "enum": ["ivory", "archival", "sepia", "sage", "slate"],
+          "description": "Selected newsprint paper stock tone across all tabs."
+        },
+        "avatarIcon": {
+          "type": "string",
+          "enum": ["initials", "compass", "quill", "code", "microscope", "palette", "rocket", "book"],
+          "description": "Selected press seal emblem."
+        },
+        "frameStyle": {
+          "type": "string",
+          "enum": ["classic", "stamp", "archival", "ribbon"],
+          "description": "Selected press seal border frame style."
+        },
+        "backdropStyle": {
+          "type": "string",
+          "enum": ["airplanes-notes", "airplanes-only", "notes-only", "minimal"],
+          "description": "Selected animated background motif applied across dashboard and tabs."
+        },
+        "cohortLabel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Target graduation year or student cohort label."
+        },
+        "personalMotto": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 140,
+          "description": "Short personal exploration motto displayed on the press card."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when account record was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "surveyCompleted", "createdAt", "updatedAt"]
+    },
+    "CareerSurvey": {
+      "title": "CareerSurvey",
+      "description": "Student responses from the 7-step animated career discovery survey.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "interests": {
+          "type": "array",
+          "description": "Selected interest areas (up to 15 items)."
+        },
+        "hobbies": {
+          "type": "array",
+          "description": "Selected hobbies (up to 15 items)."
+        },
+        "subjects": {
+          "type": "array",
+          "description": "Favourite academic subjects (up to 15 items)."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Current skills (up to 20 items)."
+        },
+        "experienceLevel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Self-reported starting experience level."
+        },
+        "dreamCareer": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional dream career or custom role title."
+        },
+        "workPreferences": {
+          "type": "array",
+          "description": "Preferred ways of working (up to 10 items)."
+        },
+        "weeklyHours": {
+          "type": "number",
+          "description": "Weekly learning hours available (1 to 60)."
+        },
+        "learningStyle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Preferred learning format."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "interests",
+        "hobbies",
+        "subjects",
+        "skills",
+        "experienceLevel",
+        "dreamCareer",
+        "workPreferences",
+        "weeklyHours",
+        "learningStyle",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExplorationRoadmap": {
+      "title": "ExplorationRoadmap",
+      "description": "Student's personalized four-week career exploration plan and task completion state.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "careerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Career identifier."
+        },
+        "careerTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Career title for the roadmap edition."
+        },
+        "weeklyHours": {
+          "type": "number",
+          "description": "Estimated hours per week (1 to 60)."
+        },
+        "completedTaskIds": {
+          "type": "array",
+          "description": "List of completed roadmap task IDs (up to 50 items)."
+        },
+        "customTasks": {
+          "type": "array",
+          "description": "Student-created or customized weekly task entries (up to 40 items, each with id, weekNumber 1-4, title maxLength 140, description maxLength 320, estimatedMinutes 5-600)."
+        },
+        "removedTaskIds": {
+          "type": "array",
+          "description": "Built-in template task IDs removed by the student from this roadmap (up to 50 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "careerId",
+        "careerTitle",
+        "weeklyHours",
+        "completedTaskIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedCareer": {
+      "title": "SavedCareer",
+      "description": "Bookmarked career article in the student's reading edition.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "careerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Saved career identifier."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional personal reading note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["userId", "careerId", "notes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private student profile record containing PII (email, displayName) and profile customization. Strictly owner-only."
+    },
+    "/users/{userId}/survey/{surveyId}": {
+      "schema": {
+        "$ref": "#/entities/CareerSurvey"
+      },
+      "description": "Student career discovery survey responses scoped to userId."
+    },
+    "/users/{userId}/roadmaps/{careerId}": {
+      "schema": {
+        "$ref": "#/entities/ExplorationRoadmap"
+      },
+      "description": "Four-week career exploration roadmaps and task progress scoped to userId."
+    },
+    "/users/{userId}/savedCareers/{careerId}": {
+      "schema": {
+        "$ref": "#/entities/SavedCareer"
+      },
+      "description": "Bookmarked careers saved by the student."
+    }
+  }
+}

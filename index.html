@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE CAREER GAZETTE — AI Career Guidance Edition</title>
+    <meta
+      name="description"
+      content="An interactive editorial newspaper for student career discovery, personalized skill exploration, and four-week learning roadmaps."
+    />
+    <meta property="og:title" content="THE CAREER GAZETTE — AI Career Guidance Edition" />
+    <meta
+      property="og:description"
+      content="An interactive editorial newspaper for student career discovery, personalized skill exploration, and four-week learning roadmaps."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23FBF8F1'/%3E%3Cpath d='M12 6H52L58 12V52L52 58H12L6 52V12L12 6Z' fill='none' stroke='%23151412' stroke-width='4'/%3E%3Cpath d='M32 14L38 28L52 32L38 36L32 50L26 36L12 32L26 28Z' fill='%23C53A13'/%3E%3Cpath d='M32 13L38.5 27L32 50L25.5 27Z' fill='%23FBF8F1' stroke='%23151412' stroke-width='2.5'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('career_gazette_theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F1E7] dark:bg-[#141210] text-[#151412] dark:text-[#F4EFE6] antialiased selection:bg-[#C53A13] selection:text-white transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

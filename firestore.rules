@@ -1,0 +1,279 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net — default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedStringArray(arr, maxItems) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 120));
+    }
+
+    function isValidCustomTask(t) {
+      return t is map
+        && t.keys().hasAll(['id', 'weekNumber', 'title', 'description', 'estimatedMinutes'])
+        && t.keys().hasOnly(['id', 'weekNumber', 'title', 'description', 'estimatedMinutes'])
+        && isValidId(t.id)
+        && t.weekNumber is int
+        && t.weekNumber >= 1 && t.weekNumber <= 4
+        && isBoundedString(t.title, 1, 140)
+        && isBoundedString(t.description, 0, 320)
+        && (t.estimatedMinutes is int || t.estimatedMinutes is float)
+        && t.estimatedMinutes >= 5 && t.estimatedMinutes <= 600;
+    }
+
+    function isValidCustomTaskArray(arr, maxItems) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || isValidCustomTask(arr[0]));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'surveyCompleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'surveyCompleted',
+          'headlineTag', 'schoolOrFocus', 'bio', 'accentColor', 'paperTone',
+          'avatarIcon', 'frameStyle', 'backdropStyle', 'cohortLabel', 'personalMotto',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isBoundedString(data.displayName, 1, 120)
+        && isBoundedString(data.email, 3, 200)
+        && data.surveyCompleted is bool
+        && (!('headlineTag' in data) || isBoundedString(data.headlineTag, 0, 80))
+        && (!('schoolOrFocus' in data) || isBoundedString(data.schoolOrFocus, 0, 100))
+        && (!('bio' in data) || isBoundedString(data.bio, 0, 320))
+        && (!('accentColor' in data) || data.accentColor in ['vermilion', 'charcoal', 'forest', 'cobalt', 'plum', 'ochre'])
+        && (!('paperTone' in data) || data.paperTone in ['ivory', 'archival', 'sepia', 'sage', 'slate'])
+        && (!('avatarIcon' in data) || data.avatarIcon in ['initials', 'compass', 'quill', 'code', 'microscope', 'palette', 'rocket', 'book'])
+        && (!('frameStyle' in data) || data.frameStyle in ['classic', 'stamp', 'archival', 'ribbon'])
+        && (!('backdropStyle' in data) || data.backdropStyle in ['airplanes-notes', 'airplanes-only', 'notes-only', 'minimal'])
+        && (!('cohortLabel' in data) || isBoundedString(data.cohortLabel, 0, 40))
+        && (!('personalMotto' in data) || isBoundedString(data.personalMotto, 0, 140))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCareerSurvey(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'interests', 'hobbies', 'subjects', 'skills',
+          'experienceLevel', 'dreamCareer', 'workPreferences',
+          'weeklyHours', 'learningStyle', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'interests', 'hobbies', 'subjects', 'skills',
+          'experienceLevel', 'dreamCareer', 'workPreferences',
+          'weeklyHours', 'learningStyle', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isBoundedStringArray(data.interests, 15)
+        && isBoundedStringArray(data.hobbies, 15)
+        && isBoundedStringArray(data.subjects, 15)
+        && isBoundedStringArray(data.skills, 20)
+        && isBoundedString(data.experienceLevel, 1, 40)
+        && isBoundedString(data.dreamCareer, 0, 120)
+        && isBoundedStringArray(data.workPreferences, 10)
+        && (data.weeklyHours is int || data.weeklyHours is float)
+        && data.weeklyHours >= 1 && data.weeklyHours <= 60
+        && isBoundedString(data.learningStyle, 1, 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoadmap(data, userId, careerId) {
+      return data.keys().hasAll([
+          'userId', 'careerId', 'careerTitle', 'weeklyHours',
+          'completedTaskIds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'careerId', 'careerTitle', 'weeklyHours',
+          'completedTaskIds', 'customTasks', 'removedTaskIds', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.careerId)
+        && data.careerId == careerId
+        && isBoundedString(data.careerTitle, 1, 120)
+        && (data.weeklyHours is int || data.weeklyHours is float)
+        && data.weeklyHours >= 1 && data.weeklyHours <= 60
+        && isBoundedStringArray(data.completedTaskIds, 50)
+        && (!('customTasks' in data) || isValidCustomTaskArray(data.customTasks, 40))
+        && (!('removedTaskIds' in data) || isBoundedStringArray(data.removedTaskIds, 50))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedCareer(data, userId, careerId) {
+      return data.keys().hasAll(['userId', 'careerId', 'notes', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'careerId', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && isValidId(data.careerId)
+        && data.careerId == careerId
+        && isBoundedString(data.notes, 0, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function userParentExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // --- /users/{userId} (PII Isolated, Strictly Owner Only) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['surveyCompleted', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'surveyCompleted', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'headlineTag', 'schoolOrFocus', 'bio', 'accentColor', 'paperTone',
+            'avatarIcon', 'frameStyle', 'backdropStyle', 'cohortLabel', 'personalMotto', 'updatedAt'
+          ])
+        );
+
+      allow delete: if false;
+
+      // --- /users/{userId}/survey/{surveyId} ---
+      match /survey/{surveyId} {
+        allow get: if isValidId(userId) && isValidId(surveyId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(surveyId)
+          && isOwner(userId)
+          && isValidCareerSurvey(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userParentExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(surveyId)
+          && isOwner(userId)
+          && isValidCareerSurvey(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'interests', 'hobbies', 'subjects', 'skills',
+            'experienceLevel', 'dreamCareer', 'workPreferences',
+            'weeklyHours', 'learningStyle', 'updatedAt'
+          ])
+          && userParentExists(userId);
+
+        allow delete: if isValidId(userId) && isValidId(surveyId) && isOwner(userId);
+      }
+
+      // --- /users/{userId}/roadmaps/{careerId} ---
+      match /roadmaps/{careerId} {
+        allow get: if isValidId(userId) && isValidId(careerId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(careerId)
+          && isOwner(userId)
+          && isValidRoadmap(incoming(), userId, careerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userParentExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(careerId)
+          && isOwner(userId)
+          && isValidRoadmap(incoming(), userId, careerId)
+          && incoming().userId == existing().userId
+          && incoming().careerId == existing().careerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completedTaskIds', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['weeklyHours', 'completedTaskIds', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['customTasks', 'removedTaskIds', 'completedTaskIds', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['weeklyHours', 'customTasks', 'removedTaskIds', 'completedTaskIds', 'updatedAt'])
+          )
+          && userParentExists(userId);
+
+        allow delete: if isValidId(userId) && isValidId(careerId) && isOwner(userId);
+      }
+
+      // --- /users/{userId}/savedCareers/{careerId} ---
+      match /savedCareers/{careerId} {
+        allow get: if isValidId(userId) && isValidId(careerId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(careerId)
+          && isOwner(userId)
+          && isValidSavedCareer(incoming(), userId, careerId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && userParentExists(userId);
+
+        allow update: if isValidId(userId)
+          && isValidId(careerId)
+          && isOwner(userId)
+          && isValidSavedCareer(incoming(), userId, careerId)
+          && incoming().userId == existing().userId
+          && incoming().careerId == existing().careerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'updatedAt'])
+          && userParentExists(userId);
+
+        allow delete: if isValidId(userId) && isValidId(careerId) && isOwner(userId);
+      }
+    }
+  }
+}

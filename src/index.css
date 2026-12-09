@@ -1,0 +1,424 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-title: "Heathergreen", "Oswald", sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #F6F1E7;
+  --color-sheet: #FBF8F1;
+  --color-card: #FFFDF8;
+  --color-ink: #151412;
+  --color-ink-muted: #5C574E;
+  --color-rule: #D6CFC1;
+  --color-vermilion: #C53A13;
+  --color-vermilion-bright: #DC491E;
+}
+
+.font-title {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 0.96;
+}
+
+:root {
+  --curl-sheen: rgba(255, 253, 248, 0.52);
+  --curl-mid: rgba(223, 213, 194, 0.36);
+  --curl-edge: rgba(21, 20, 18, 0.14);
+  --curl-spine: rgba(21, 20, 18, 0.18);
+  --curl-spine-soft: rgba(21, 20, 18, 0.06);
+}
+
+.dark {
+  --curl-sheen: rgba(255, 245, 230, 0.12);
+  --curl-mid: rgba(40, 35, 30, 0.25);
+  --curl-edge: rgba(0, 0, 0, 0.42);
+  --curl-spine: rgba(0, 0, 0, 0.48);
+  --curl-spine-soft: rgba(0, 0, 0, 0.16);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    scroll-behavior: smooth;
+  }
+
+  .dark html,
+  html.dark {
+    background-color: #141210;
+    color: #F4EFE6;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle tactile newsprint paper grain */
+.paper-grain {
+  background-color: #F6F1E7;
+  background-image:
+    radial-gradient(rgba(21, 20, 18, 0.03) 1px, transparent 0),
+    linear-gradient(to bottom, rgba(255, 253, 248, 0.45), rgba(246, 241, 231, 0.35));
+  background-size: 24px 24px, 100% 100%;
+}
+
+.dark .paper-grain {
+  background-color: #141210;
+  background-image:
+    radial-gradient(rgba(244, 239, 230, 0.035) 1px, transparent 0),
+    linear-gradient(to bottom, rgba(32, 28, 24, 0.35), rgba(14, 12, 10, 0.45));
+  background-size: 24px 24px, 100% 100%;
+}
+
+/* Transparent paper dot texture that respects the selected paper stock bg class */
+.paper-texture {
+  background-image:
+    radial-gradient(rgba(21, 20, 18, 0.035) 1px, transparent 0),
+    linear-gradient(to bottom, rgba(255, 253, 248, 0.25), rgba(21, 20, 18, 0.02));
+  background-size: 24px 24px, 100% 100%;
+}
+
+.dark .paper-texture {
+  background-image:
+    radial-gradient(rgba(244, 239, 230, 0.035) 1px, transparent 0),
+    linear-gradient(to bottom, rgba(32, 28, 24, 0.3), rgba(10, 9, 8, 0.35));
+  background-size: 24px 24px, 100% 100%;
+}
+
+/* Classic broadsheet stacked page shadow */
+.broadsheet-sheet {
+  background-color: #FBF8F1;
+  border: 1px solid #D6CFC1;
+  box-shadow:
+    3px 3px 0px #EAE2D2,
+    5px 5px 0px #DFD5C2;
+}
+
+.dark .broadsheet-sheet {
+  background-color: #1C1916;
+  border: 1px solid #38322B;
+  box-shadow:
+    3px 3px 0px #27221D,
+    5px 5px 0px #0B0A09;
+}
+
+@media (min-width: 640px) {
+  .broadsheet-sheet {
+    box-shadow:
+      4px 4px 0px #EAE2D2,
+      8px 8px 0px #DFD5C2;
+  }
+
+  .dark .broadsheet-sheet {
+    box-shadow:
+      4px 4px 0px #27221D,
+      8px 8px 0px #0B0A09;
+  }
+}
+
+.broadsheet-card {
+  background-color: #FFFDF8;
+  border: 1px solid #D6CFC1;
+  box-shadow: 2px 2px 0px #EAE2D2;
+}
+
+.dark .broadsheet-card {
+  background-color: #221E1A;
+  border: 1px solid #38322B;
+  box-shadow: 2px 2px 0px #100E0C;
+}
+
+@media (min-width: 640px) {
+  .broadsheet-card {
+    box-shadow: 3px 3px 0px #EAE2D2;
+  }
+
+  .dark .broadsheet-card {
+    box-shadow: 3px 3px 0px #100E0C;
+  }
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.editorial-double-rule {
+  border-top: 3px solid #151412;
+  border-bottom: 1px solid #151412;
+  height: 6px;
+}
+
+.dark .editorial-double-rule {
+  border-top: 3px solid #DED6C8;
+  border-bottom: 1px solid #DED6C8;
+}
+
+.editorial-dropcap::first-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-size: 3.1rem;
+  font-weight: 800;
+  line-height: 0.82;
+  margin-right: 0.55rem;
+  margin-top: 0.2rem;
+  color: #C53A13;
+}
+
+.dark .editorial-dropcap::first-letter {
+  color: #EB6842;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial ticker animation (pauses on hover and focus-within) */
+@keyframes gazette-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-gazette-ticker {
+  display: flex;
+  width: max-content;
+  animation: gazette-marquee 38s linear infinite;
+}
+
+.ticker-container:hover .animate-gazette-ticker,
+.ticker-container:focus-within .animate-gazette-ticker {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-gazette-ticker {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}
+
+/* Front-page background business magazine cover strip */
+@keyframes magazine-strip-forward {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes magazine-strip-reverse {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-magazine-strip {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: magazine-strip-forward 48s linear infinite;
+}
+
+.animate-magazine-strip-reverse {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: magazine-strip-reverse 54s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-magazine-strip,
+  .animate-magazine-strip-reverse {
+    animation: none;
+  }
+}
+
+/* Dashboard background sticky-note tip strips & flying paper airplanes */
+.animate-sticky-strip {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: magazine-strip-forward 64s linear infinite;
+}
+
+.animate-sticky-strip-reverse {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: magazine-strip-reverse 76s linear infinite;
+}
+
+@keyframes paper-plane-glide-1 {
+  0% {
+    transform: translate3d(-16vw, 18vh, 0) rotate(-8deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(48vw, 7vh, 0) rotate(-11deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(114vw, -4vh, 0) rotate(-6deg);
+    opacity: 0;
+  }
+}
+
+@keyframes paper-plane-glide-2 {
+  0% {
+    transform: translate3d(114vw, 42vh, 0) rotate(7deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(48vw, 31vh, 0) rotate(11deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-16vw, 22vh, 0) rotate(5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes paper-plane-glide-3 {
+  0% {
+    transform: translate3d(-14vw, 66vh, 0) rotate(4deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(42vw, 54vh, 0) rotate(-8deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(114vw, 60vh, 0) rotate(-3deg);
+    opacity: 0;
+  }
+}
+
+@keyframes paper-plane-glide-4 {
+  0% {
+    transform: translate3d(-14vw, 86vh, 0) rotate(-17deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(52vw, 52vh, 0) rotate(-15deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(114vw, 20vh, 0) rotate(-12deg);
+    opacity: 0;
+  }
+}
+
+@keyframes paper-plane-glide-5 {
+  0% {
+    transform: translate3d(114vw, 82vh, 0) rotate(6deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(46vw, 74vh, 0) rotate(9deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-14vw, 68vh, 0) rotate(4deg);
+    opacity: 0;
+  }
+}
+
+.animate-paper-plane-1 {
+  animation: paper-plane-glide-1 22s linear infinite;
+}
+
+.animate-paper-plane-2 {
+  animation: paper-plane-glide-2 27s linear -9s infinite;
+}
+
+.animate-paper-plane-3 {
+  animation: paper-plane-glide-3 31s linear -16s infinite;
+}
+
+.animate-paper-plane-4 {
+  animation: paper-plane-glide-4 25s linear -5s infinite;
+}
+
+.animate-paper-plane-5 {
+  animation: paper-plane-glide-5 34s linear -21s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sticky-strip,
+  .animate-sticky-strip-reverse {
+    animation: none;
+  }
+
+  .animate-paper-plane-1 {
+    animation: none;
+    transform: translate3d(3vw, 14vh, 0) rotate(-10deg);
+  }
+
+  .animate-paper-plane-2 {
+    animation: none;
+    transform: translate3d(88vw, 32vh, 0) rotate(9deg);
+  }
+
+  .animate-paper-plane-3 {
+    animation: none;
+    transform: translate3d(4vw, 58vh, 0) rotate(-6deg);
+  }
+
+  .animate-paper-plane-4 {
+    animation: none;
+    transform: translate3d(86vw, 72vh, 0) rotate(-14deg);
+  }
+
+  .animate-paper-plane-5 {
+    animation: none;
+    transform: translate3d(6vw, 82vh, 0) rotate(6deg);
+  }
+}
